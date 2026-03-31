@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audyt Rekrutacji – JobNonStop</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ed;
+    --red: #c0392b;
+    --red-light: #e74c3c;
+    --gold: #d4a84b;
+    --gray: #888;
+    --gray-light: #e8e4de;
+    --card-bg: #fff;
+    --score-good: #27ae60;
+    --score-mid: #f39c12;
+    --score-bad: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--black);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+  .logo span { color: var(--gold); }
+  .header-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--black);
+    padding: 0 48px 20px;
+  }
+  .progress-track {
+    height: 3px;
+    background: #333;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red-light));
+    transition: width 0.5s ease;
+    border-radius: 2px;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── INTRO ── */
+  .intro {
+    max-width: 720px;
+    margin: 80px auto;
+    padding: 0 32px;
+    text-align: center;
+  }
+  .intro-eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+  }
+  .intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.1;
+    margin-bottom: 24px;
+    font-weight: 900;
+  }
+  .intro h1 em { color: var(--red); font-style: normal; }
+  .intro p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #444;
+    margin-bottom: 16px;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .intro-bullets {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    margin: 36px 0 48px;
+    flex-wrap: wrap;
+  }
+  .intro-bullet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .intro-bullet .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--black);
+    line-height: 1;
+  }
+  .intro-bullet .lbl {
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    padding: 18px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--red); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--black);
+    border: 2px solid var(--black);
+    padding: 14px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--black); color: var(--white); }
+
+  /* ── QUESTION SCREEN ── */
+  .question-wrap {
+    max-width: 700px;
+    margin: 60px auto;
+    padding: 0 32px;
+  }
+  .question-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .q-category {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    background: #fdf0ef;
+    padding: 5px 12px;
+    border-left: 3px solid var(--red);
+  }
+  .q-number {
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 1px;
+  }
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.35;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .question-hint {
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 22px;
+    border: 2px solid var(--gray-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card-bg);
+    position: relative;
+  }
+  .option:hover { border-color: var(--black); background: #fafaf8; }
+  .option.selected { border-color: var(--black); background: var(--black); color: var(--white); }
+  .option.selected .opt-score { background: var(--gold); color: var(--black); }
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+    opacity: 0.5;
+  }
+  .option.selected .opt-letter { opacity: 1; border-color: var(--gold); color: var(--gold); }
+  .opt-body { flex: 1; }
+  .opt-text { font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .opt-desc { font-size: 13px; opacity: 0.65; margin-top: 3px; line-height: 1.4; }
+  .opt-score {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    background: var(--gray-light);
+    color: var(--gray);
+    align-self: flex-start;
+    flex-shrink: 0;
+  }
+
+  /* ── NAV ── */
+  .question-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-light);
+  }
+  .nav-back {
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--gray);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-back:hover { color: var(--black); }
+
+  /* ── CONTACT SCREEN ── */
+  .contact-wrap {
+    max-width: 580px;
+    margin: 60px auto;
+    padding: 0 32px;
+  }
+  .contact-wrap h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    margin-bottom: 12px;
+    font-weight: 900;
+  }
+  .contact-wrap p { font-size: 15px; color: #555; margin-bottom: 32px; line-height: 1.6; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--gray-light);
+    background: var(--card-bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--black);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--black); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── REPORT ── */
+  .report-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  .report-header {
+    background: var(--black);
+    color: var(--white);
+    padding: 48px;
+    margin-bottom: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .report-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    border: 40px solid rgba(212,168,75,0.15);
+    border-radius: 50%;
+  }
+  .report-header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 160px; height: 160px;
+    border: 30px solid rgba(192,57,43,0.12);
+    border-radius: 50%;
+  }
+  .report-eyebrow { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .report-title { font-family: 'Playfair Display', serif; font-size: clamp(28px, 4vw, 42px); font-weight: 900; line-height: 1.15; margin-bottom: 8px; }
+  .report-subtitle { font-size: 14px; color: #aaa; margin-bottom: 32px; }
+
+  .score-hero {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .score-circle {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--gold);
+    flex-shrink: 0;
+  }
+  .score-circle .big { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 900; color: var(--gold); line-height: 1; }
+  .score-circle .small { font-size: 11px; color: #aaa; letter-spacing: 1px; }
+  .score-verdict { flex: 1; min-width: 200px; }
+  .score-verdict .verdict-label { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .score-verdict .verdict-desc { font-size: 14px; color: #bbb; line-height: 1.6; }
+
+  /* CATEGORY SCORES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0;
+    margin-top: 0;
+    border-top: 1px solid #eee;
+  }
+  .cat-card {
+    padding: 28px 24px;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    background: var(--card-bg);
+  }
+  .cat-card:last-child { border-right: none; }
+  .cat-icon { font-size: 22px; margin-bottom: 10px; }
+  .cat-name { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); margin-bottom: 8px; }
+  .cat-score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .cat-bar-track { height: 4px; background: var(--gray-light); border-radius: 2px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease 0.5s; }
+  .cat-label { font-size: 12px; margin-top: 8px; font-weight: 600; }
+
+  /* FINDINGS */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 48px 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--black);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title .icon { font-size: 20px; }
+
+  .findings { display: flex; flex-direction: column; gap: 16px; }
+  .finding {
+    display: flex;
+    gap: 20px;
+    padding: 20px 24px;
+    border-left: 4px solid transparent;
+    background: var(--card-bg);
+  }
+  .finding.critical { border-left-color: var(--score-bad); background: #fdf5f5; }
+  .finding.warning { border-left-color: var(--score-mid); background: #fffbf0; }
+  .finding.good { border-left-color: var(--score-good); background: #f0faf5; }
+  .finding-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .finding-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .finding-desc { font-size: 13px; color: #555; line-height: 1.6; }
+
+  /* RECOMMENDATIONS */
+  .recs { display: flex; flex-direction: column; gap: 16px; }
+  .rec {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    padding: 20px 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--gray-light);
+  }
+  .rec-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--gray-light);
+    line-height: 1;
+  }
+  .rec-priority {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .rec-priority.high { color: var(--red); }
+  .rec-priority.med { color: var(--gold); }
+  .rec-priority.low { color: var(--score-good); }
+  .rec-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .rec-desc { font-size: 13px; color: #555; line-height: 1.6; }
+  .rec-service {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--black);
+    color: var(--white);
+    padding: 3px 10px;
+  }
+
+  /* CTA BOX */
+  .cta-box {
+    background: var(--black);
+    color: var(--white);
+    padding: 48px;
+    margin-top: 48px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border: 30px solid rgba(212,168,75,0.1);
+    border-radius: 50%;
+  }
+  .cta-box h3 { font-family: 'Playfair Display', serif; font-size: 30px; margin-bottom: 12px; font-weight: 900; }
+  .cta-box p { font-size: 15px; color: #bbb; margin-bottom: 28px; line-height: 1.6; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .cta-box .btn-gold {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 18px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .cta-box .btn-gold:hover { background: #e8b85a; }
+  .contact-detail { font-size: 13px; color: #888; margin-top: 16px; }
+
+  /* RADAR CHART */
+  .radar-wrap {
+    background: var(--card-bg);
+    padding: 32px;
+    border: 1px solid var(--gray-light);
+    margin-top: 32px;
+    text-align: center;
+  }
+  .radar-title { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); margin-bottom: 24px; }
+  canvas { max-width: 100%; }
+
+  /* FOOTER NOTE */
+  .report-footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 12px;
+    color: var(--gray);
+    border-top: 1px solid var(--gray-light);
+    margin-top: 48px;
+  }
+
+  @media(max-width: 600px) {
+    header { padding: 20px 24px; }
+    .progress-bar-wrap { padding: 0 24px 16px; }
+    .intro { margin: 48px auto; }
+    .question-wrap, .contact-wrap, .report-wrap { padding: 0 20px; margin-top: 40px; }
+    .report-header { padding: 32px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+    .categories-grid { grid-template-columns: 1fr 1fr; }
+    .cta-box { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Job<span>Non</span>Stop</div>
+  <div class="header-tag">Audyt Rekrutacji</div>
+</header>
+
+<div class="progress-bar-wrap" id="progressWrap" style="display:none">
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-label" id="progressLabel">Pytanie 1 z 17</div>
+</div>
+
+<!-- INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="intro">
+    <div class="intro-eyebrow">Bezpłatne narzędzie diagnostyczne</div>
+    <h1>Jak skuteczna jest<br><em>Twoja rekrutacja?</em></h1>
+    <p>Odpowiedz na 17 pytań i otrzymaj spersonalizowany raport z oceną Twoich procesów rekrutacyjnych oraz konkretnymi rekomendacjami.</p>
+    <div class="intro-bullets">
+      <div class="intro-bullet"><span class="num">17</span><span class="lbl">pytań</span></div>
+      <div class="intro-bullet"><span class="num">~5</span><span class="lbl">minut</span></div>
+      <div class="intro-bullet"><span class="num">4</span><span class="lbl">obszary</span></div>
+      <div class="intro-bullet"><span class="num">0 zł</span><span class="lbl">koszt</span></div>
+    </div>
+    <button class="btn-primary" onclick="startAudit()">Rozpocznij audyt →</button>
+  </div>
+</div>
+
+<!-- QUESTIONS -->
+<div class="screen" id="screen-question">
+  <div class="question-wrap">
+    <div class="question-meta">
+      <div class="q-category" id="qCategory">Czas i koszt</div>
+      <div class="q-number" id="qNumber">1 / 17</div>
+    </div>
+    <div class="question-text" id="qText"></div>
+    <div class="question-hint" id="qHint"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="question-nav">
+      <button class="nav-back" onclick="prevQuestion()">← Wstecz</button>
+      <button class="btn-primary" id="btnNext" onclick="nextQuestion()" disabled>Dalej →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="screen" id="screen-contact">
+  <div class="contact-wrap">
+    <h2>Prawie gotowe.</h2>
+    <p>Podaj dane kontaktowe, abyśmy mogli przesłać Ci pełny raport oraz skontaktować się w sprawie bezpłatnej konsultacji z ekspertem JobNonStop.</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Imię i nazwisko</label>
+        <input type="text" id="f-name" placeholder="Jan Kowalski">
+      </div>
+      <div class="form-group">
+        <label>Firma</label>
+        <input type="text" id="f-company" placeholder="Nazwa firmy">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="f-email" placeholder="jan@firma.pl">
+      </div>
+      <div class="form-group">
+        <label>Telefon</label>
+        <input type="tel" id="f-phone" placeholder="+48 600 000 000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Liczba zatrudnionych</label>
+      <select id="f-size">
+        <option value="">Wybierz przedział</option>
+        <option>1–10 osób</option>
+        <option>11–50 osób</option>
+        <option>51–200 osób</option>
+        <option>201–500 osób</option>
+        <option>500+ osób</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:16px; margin-top:8px; flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="prevQuestion()">← Wróć</button>
+      <button class="btn-primary" onclick="generateReport()">Generuj raport →</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="screen" id="screen-report">
+  <div id="reportContent"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const QUESTIONS = [
+  // === CZAS I KOSZT ===
+  {
+    id: 'q1', cat: 'Czas i koszt rekrutacji', catShort: 'CZAS I KOSZT',
+    text: 'Ile średnio trwa u Was proces rekrutacyjny – od ogłoszenia do podpisania umowy?',
+    hint: 'Uwzględnij cały czas: od publikacji oferty, przez rozmowy, aż po decyzję i podpisanie umowy.',
+    options: [
+      { letter:'A', text:'Do 3 tygodni', desc:'Sprawny, rynkowy standard', score:3 },
+      { letter:'B', text:'4–6 tygodni', desc:'Akceptowalnie, choć ryzyko utraty kandydatów rośnie', score:2 },
+      { letter:'C', text:'7–10 tygodni', desc:'Długo – najlepsi kandydaci wypadają w trakcie', score:1 },
+      { letter:'D', text:'Powyżej 10 tygodni lub nie wiemy', desc:'Poważny problem strukturalny', score:0 },
+    ]
+  },
+  {
+    id: 'q2', cat: 'Czas i koszt rekrutacji', catShort: 'CZAS I KOSZT',
+    text: 'Ile etapów liczy Wasz typowy proces rekrutacyjny?',
+    hint: 'Wlicz: screening CV, rozmowy telefoniczne, rozmowy na żywo, zadania, panele, decyzje.',
+    options: [
+      { letter:'A', text:'2–3 etapy', desc:'Optymalnie – szybko i skutecznie', score:3 },
+      { letter:'B', text:'4 etapy', desc:'Dopuszczalne przy wymagających stanowiskach', score:2 },
+      { letter:'C', text:'5–6 etapów', desc:'Za dużo – kandydaci rezygnują po drodze', score:1 },
+      { letter:'D', text:'7+ etapów lub brak standardu', desc:'Nieustrukturyzowany proces z wysokim ryzykiem odpadu', score:0 },
+    ]
+  },
+  {
+    id: 'q3', cat: 'Czas i koszt rekrutacji', catShort: 'CZAS I KOSZT',
+    text: 'Jak finansujecie rekrutację pracowników?',
+    hint: 'Oceń, który model dominuje w Waszej organizacji.',
+    options: [
+      { letter:'A', text:'Mamy dedykowany zespół rekrutacyjny + agencje dla trudnych stanowisk', desc:'Hybrydowe, efektywne podejście', score:3 },
+      { letter:'B', text:'Głównie rekrutujemy sami przez ogłoszenia', desc:'Niski koszt jednostkowy, ale często wysoki łączny', score:2 },
+      { letter:'C', text:'Korzystamy z agencji, ale bez mierzenia ROI', desc:'Brak kontroli nad efektywnością kosztową', score:1 },
+      { letter:'D', text:'Nie mamy ustalonego procesu – działamy reaktywnie', desc:'Najwyższy koszt ukryty i największe ryzyko', score:0 },
+    ]
+  },
+  {
+    id: 'q4', cat: 'Czas i koszt rekrutacji', catShort: 'CZAS I KOSZT',
+    text: 'Czy mierzycie koszt nieobsadzonego stanowiska?',
+    hint: 'Np. utracona produktywność, nadgodziny zespołu, opóźnione projekty, utracone przychody.',
+    options: [
+      { letter:'A', text:'Tak, mamy wyliczone koszty dla kluczowych stanowisk', desc:'Dojrzałe podejście analityczne', score:3 },
+      { letter:'B', text:'Szacujemy to mniej formalnie', desc:'Świadomość jest, ale brak precyzji', score:2 },
+      { letter:'C', text:'Nie mierzymy, ale zdajemy sobie sprawę z kosztów', desc:'Wiemy że boli, ale nie wiemy ile', score:1 },
+      { letter:'D', text:'Nie – koszty nieobsadzonego stanowiska nas nie interesują', desc:'Poważna luka w zarządzaniu kosztami HR', score:0 },
+    ]
+  },
+
+  // === JAKOŚĆ KANDYDATÓW ===
+  {
+    id: 'q5', cat: 'Jakość kandydatów', catShort: 'JAKOŚĆ KANDYDATÓW',
+    text: 'Jak oceniacie jakość kandydatów, którzy trafiają na rozmowy kwalifikacyjne?',
+    hint: 'Chodzi o dopasowanie do wymagań stanowiska – zarówno twarde kompetencje, jak i kulturowe.',
+    options: [
+      { letter:'A', text:'Większość kandydatów spełnia kluczowe wymagania', desc:'Dobrze skalibrowany proces pozyskiwania', score:3 },
+      { letter:'B', text:'Połowa kandydatów jest wartościowa', desc:'Dużo szumu – wysoki koszt selekcji', score:2 },
+      { letter:'C', text:'Mniej niż 30% kandydatów jest odpowiednich', desc:'Nieefektywne źródła lub zły brief', score:1 },
+      { letter:'D', text:'Rzadko dostajemy dobrego kandydata', desc:'Krytyczny problem – wymaga natychmiastowej diagnozy', score:0 },
+    ]
+  },
+  {
+    id: 'q6', cat: 'Jakość kandydatów', catShort: 'JAKOŚĆ KANDYDATÓW',
+    text: 'Jak weryfikujecie kompetencje kandydatów podczas procesu?',
+    hint: 'Poza samą rozmową kwalifikacyjną – jakie narzędzia stosujecie?',
+    options: [
+      { letter:'A', text:'Rozmowy + testy kompetencji + weryfikacja referencji', desc:'Kompleksowe i rzetelne podejście (skuteczność ~60%)', score:3 },
+      { letter:'B', text:'Rozmowy + jedno z powyższych', desc:'Dobra baza, ale warto uzupełnić', score:2 },
+      { letter:'C', text:'Tylko rozmowy kwalifikacyjne', desc:'Skuteczność predykcji sukcesu: ~14%', score:1 },
+      { letter:'D', text:'Brak ustrukturyzowanej weryfikacji', desc:'Decyzje oparte na intuicji – wysokie ryzyko błędu', score:0 },
+    ]
+  },
+  {
+    id: 'q7', cat: 'Jakość kandydatów', catShort: 'JAKOŚĆ KANDYDATÓW',
+    text: 'Jak długo pracownicy zatrudnieni w ciągu ostatnich 2 lat pozostają w firmie?',
+    hint: 'Retencja nowych pracowników jest kluczowym wskaźnikiem jakości rekrutacji.',
+    options: [
+      { letter:'A', text:'Ponad 80% pracuje powyżej 18 miesięcy', desc:'Wysoka jakość doboru i onboardingu', score:3 },
+      { letter:'B', text:'60–80% pracuje powyżej 18 miesięcy', desc:'Dobry wynik, jest przestrzeń do poprawy', score:2 },
+      { letter:'C', text:'40–60% pracuje powyżej 18 miesięcy', desc:'Niepokojący wskaźnik – warto zbadać przyczyny', score:1 },
+      { letter:'D', text:'Poniżej 40% lub nie śledzimy retencji', desc:'Duże koszty rotacji lub brak danych do zarządzania', score:0 },
+    ]
+  },
+  {
+    id: 'q8', cat: 'Jakość kandydatów', catShort: 'JAKOŚĆ KANDYDATÓW',
+    text: 'Czy przed uruchomieniem rekrutacji tworzycie szczegółowy brief stanowiskowy?',
+    hint: 'Czy hiring manager i HR/rekruter są zgodni co do profilu poszukiwanej osoby?',
+    options: [
+      { letter:'A', text:'Tak – mamy ustandaryzowany brief z HR i hiring managerem', desc:'Fundament skutecznej rekrutacji', score:3 },
+      { letter:'B', text:'Robimy to nieformalnie, ale zwykle jesteśmy zgodni', desc:'Działa, ale bez dokumentacji rośnie ryzyko rozbieżności', score:2 },
+      { letter:'C', text:'Często zaczynamy od ogólnego opisu i doprecyzowujemy w trakcie', desc:'Strata czasu i kandydatów', score:1 },
+      { letter:'D', text:'Nie – HR rekrutuje na podstawie starego opisu stanowiska', desc:'Najczęstsze źródło złych rekrutacji', score:0 },
+    ]
+  },
+
+  // === CANDIDATE EXPERIENCE ===
+  {
+    id: 'q9', cat: 'Candidate experience', catShort: 'CANDIDATE EXP.',
+    text: 'Czy kandydaci otrzymują informację zwrotną po każdym etapie rekrutacji?',
+    hint: 'Zarówno ci, którzy przechodzą dalej, jak i ci, którzy odpadają.',
+    options: [
+      { letter:'A', text:'Tak – zawsze, w ciągu 48–72 godzin', desc:'Standard, który buduje markę pracodawcy', score:3 },
+      { letter:'B', text:'Staramy się, ale nie zawsze nam wychodzi', desc:'Dobre intencje – potrzebny system', score:2 },
+      { letter:'C', text:'Informujemy tylko wybranych kandydatów', desc:'Odrzuceni nie dowiadują się niczego', score:1 },
+      { letter:'D', text:'Rzadko lub wcale', desc:'Poważny problem reputacyjny na rynku pracy', score:0 },
+    ]
+  },
+  {
+    id: 'q10', cat: 'Candidate experience', catShort: 'CANDIDATE EXP.',
+    text: 'Jak oceniłbyś komunikację z kandydatami podczas procesu rekrutacyjnego?',
+    hint: 'Pomyśl o regularności kontaktu, jasności informacji i szybkości odpowiedzi.',
+    options: [
+      { letter:'A', text:'Kandydaci zawsze wiedzą, na jakim etapie są i co dalej', desc:'Wzorowa komunikacja', score:3 },
+      { letter:'B', text:'Komunikujemy się, ale zdarzają się opóźnienia', desc:'Dobra baza, wymaga usprawnienia', score:2 },
+      { letter:'C', text:'Kontaktujemy się głównie gdy chcemy zaprosić na kolejny etap', desc:'Kandydaci czują się zawieszeni', score:1 },
+      { letter:'D', text:'Brak systematycznej komunikacji – kandydaci muszą dopytywać sami', desc:'Chaos komunikacyjny szkodzi marce firmy', score:0 },
+    ]
+  },
+  {
+    id: 'q11', cat: 'Candidate experience', catShort: 'CANDIDATE EXP.',
+    text: 'Czy zdarza się, że dobrzy kandydaci rezygnują z procesu z własnej inicjatywy?',
+    hint: 'Chodzi o sytuacje, gdy kandydat nie czeka na Waszą decyzję i kończy rozmowy.',
+    options: [
+      { letter:'A', text:'Sporadycznie – zdarza się bardzo rzadko', desc:'Dobrze zarządzany proces', score:3 },
+      { letter:'B', text:'Kilka razy w roku – traktujemy to jako sygnał do poprawy', desc:'Świadoma i dojrzała postawa', score:2 },
+      { letter:'C', text:'Zdarza się regularnie, ale nie analizujemy przyczyn', desc:'Nierozpoznane wąskie gardło w procesie', score:1 },
+      { letter:'D', text:'Często – to dla nas normalna sytuacja', desc:'Krytyczny problem – tracicie najlepszych kandydatów', score:0 },
+    ]
+  },
+  {
+    id: 'q12', cat: 'Candidate experience', catShort: 'CANDIDATE EXP.',
+    text: 'Jak szybko od pierwszego kontaktu z kandydatem podejmujecie decyzję o zatrudnieniu?',
+    hint: 'Na rynku specjalistów okno decyzyjne wynosi 5–7 dni. Im dłużej, tym większe ryzyko utraty kandydata.',
+    options: [
+      { letter:'A', text:'Do 2 tygodni od pierwszej rozmowy', desc:'Rynkowy standard dla stanowisk specjalistycznych', score:3 },
+      { letter:'B', text:'2–4 tygodnie', desc:'Akceptowalne, ale wymaga monitorowania', score:2 },
+      { letter:'C', text:'4–8 tygodni', desc:'Wysokie ryzyko utraty kandydatów na ostatnim etapie', score:1 },
+      { letter:'D', text:'Powyżej 8 tygodni lub nie mierzymy tego', desc:'Najdłuższe procesy = najgorsze candidate experience', score:0 },
+    ]
+  },
+
+  // === EMPLOYER BRANDING / EVP ===
+  {
+    id: 'q13', cat: 'Employer branding / EVP', catShort: 'EMPLOYER BRANDING',
+    text: 'Czy Wasza firma ma zdefiniowaną propozycję wartości dla pracownika (EVP)?',
+    hint: 'EVP to odpowiedź na pytanie: dlaczego warto pracować właśnie u nas, a nie u konkurencji?',
+    options: [
+      { letter:'A', text:'Tak – mamy jasno zdefiniowane i komunikowane EVP', desc:'Fundament skutecznego employer brandingu', score:3 },
+      { letter:'B', text:'Wiemy czym się wyróżniamy, ale nie mamy tego spisanego', desc:'Jest potencjał – warto to sformalizować', score:2 },
+      { letter:'C', text:'Mamy standardowe benefity, ale trudno nam się wyróżnić', desc:'Brak diferenciacji na rynku pracy', score:1 },
+      { letter:'D', text:'Nie myśleliśmy o tym w tych kategoriach', desc:'Rywalizujesz z konkurencją bez argumentów', score:0 },
+    ]
+  },
+  {
+    id: 'q14', cat: 'Employer branding / EVP', catShort: 'EMPLOYER BRANDING',
+    text: 'Jak kandydaci oceniają Waszą firmę jako pracodawcę w sieci?',
+    hint: 'Pomyśl o opiniach na GoWork, LinkedIn, Glassdoor lub w branżowym networkingu.',
+    options: [
+      { letter:'A', text:'Pozytywnie – mamy dobre opinie i aktywnie o to dbamy', desc:'Silna marka pracodawcy', score:3 },
+      { letter:'B', text:'Neutralnie – nie ma ani wielu dobrych, ani złych opinii', desc:'Brak widoczności – szansa do zagospodarowania', score:2 },
+      { letter:'C', text:'Nie monitorujemy tego', desc:'Ryzyko niewidocznego problemu reputacyjnego', score:1 },
+      { letter:'D', text:'Mamy złe opinie lub wiemy o negatywnym wizerunku', desc:'Priorytet: natychmiastowa naprawa candidate experience', score:0 },
+    ]
+  },
+  {
+    id: 'q15', cat: 'Employer branding / EVP', catShort: 'EMPLOYER BRANDING',
+    text: 'Jak aktywnie promujecie markę pracodawcy?',
+    hint: 'Media społecznościowe, LinkedIn, udział w targach pracy, content o kulturze firmy itp.',
+    options: [
+      { letter:'A', text:'Prowadzimy spójną komunikację employer brandingową', desc:'Inwestycja, która obniża koszt rekrutacji długoterminowo', score:3 },
+      { letter:'B', text:'Robimy to sporadycznie, przy okazji rekrutacji', desc:'Reaktywne podejście – małe efekty', score:2 },
+      { letter:'C', text:'Mamy firmowy LinkedIn, ale nie publikujemy regularnie', desc:'Zmarnowany potencjał kanału', score:1 },
+      { letter:'D', text:'Nie zajmujemy się tym w ogóle', desc:'Niewidoczni dla pasywnych kandydatów', score:0 },
+    ]
+  },
+  {
+    id: 'q16', cat: 'Employer branding / EVP', catShort: 'EMPLOYER BRANDING',
+    text: 'Czy kandydaci przychodzą do Was z polecenia obecnych pracowników?',
+    hint: 'Program poleceń pracowniczych (referral) to jeden z najtańszych i najskuteczniejszych kanałów rekrutacji.',
+    options: [
+      { letter:'A', text:'Tak – mamy formalny program poleceń i jest efektywny', desc:'Świetny wskaźnik kultury i marki pracodawcy', score:3 },
+      { letter:'B', text:'Zdarzają się polecenia, ale nie mamy programu', desc:'Potencjał niesformalizowany', score:2 },
+      { letter:'C', text:'Rzadko – pracownicy raczej nie polecają firmy', desc:'Sygnał ostrzegawczy – warto zbadać powody', score:1 },
+      { letter:'D', text:'Nie – pracownicy nie polecają nas aktywnie', desc:'Poważny problem z kulturą lub zadowoleniem pracowników', score:0 },
+    ]
+  },
+  {
+    id: 'q17', cat: 'Employer branding / EVP', catShort: 'EMPLOYER BRANDING',
+    text: 'Jak wygląda Wasz proces onboardingu nowych pracowników?',
+    hint: 'Onboarding jest częścią employer brandingu – wpływa na retencję i opinie o firmie.',
+    options: [
+      { letter:'A', text:'Mamy ustrukturyzowany onboarding z opiekunem i planem na 90 dni', desc:'Standard, który radykalnie poprawia retencję', score:3 },
+      { letter:'B', text:'Nowy pracownik dostaje podstawowe informacje i wdraża się organicznie', desc:'Działa, ale jest przestrzeń na poprawę', score:2 },
+      { letter:'C', text:'Onboarding zależy od managera – bywa bardzo różny', desc:'Nierówne doświadczenie = ryzyko odejść w pierwszych miesiącach', score:1 },
+      { letter:'D', text:'Brak formalnego onboardingu – „wrzucamy na głęboką wodę"', desc:'Najczęstszy powód odejść w pierwszych 3 miesiącach', score:0 },
+    ]
+  },
+];
+
+const CATEGORIES = ['Czas i koszt rekrutacji','Jakość kandydatów','Candidate experience','Employer branding / EVP'];
+const CAT_ICONS = ['⏱️','🎯','💬','🏆'];
+const CAT_SHORT = ['Czas i koszt','Jakość kandydatów','Candidate exp.','Employer brand'];
+
+let currentQ = 0;
+let answers = {};
+
+function startAudit() {
+  document.getElementById('progressWrap').style.display = 'block';
+  showQuestion(0);
+}
+
+function showQuestion(idx) {
+  showScreen('screen-question');
+  const q = QUESTIONS[idx];
+  document.getElementById('qCategory').textContent = q.catShort;
+  document.getElementById('qNumber').textContent = `${idx+1} / ${QUESTIONS.length}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qHint').textContent = q.hint;
+
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[q.id] === i ? ' selected' : '');
+    div.innerHTML = `
+      <div class="opt-letter">${opt.letter}</div>
+      <div class="opt-body">
+        <div class="opt-text">${opt.text}</div>
+        <div class="opt-desc">${opt.desc}</div>
+      </div>
+    `;
+    div.onclick = () => selectOption(q.id, i, div);
+    opts.appendChild(div);
+  });
+
+  document.getElementById('btnNext').disabled = answers[q.id] === undefined;
+  updateProgress(idx);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectOption(qId, idx, el) {
+  answers[qId] = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btnNext').disabled = false;
+}
+
+function nextQuestion() {
+  if(currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    showQuestion(currentQ);
+  } else {
+    showContactScreen();
+  }
+}
+
+function prevQuestion() {
+  if(document.getElementById('screen-contact').classList.contains('active')) {
+    showQuestion(currentQ);
+    return;
+  }
+  if(currentQ > 0) { currentQ--; showQuestion(currentQ); }
+  else showScreen('screen-intro');
+}
+
+function showContactScreen() {
+  showScreen('screen-contact');
+  updateProgress(QUESTIONS.length);
+}
+
+function updateProgress(idx) {
+  const pct = Math.round((idx / QUESTIONS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = idx < QUESTIONS.length
+    ? `Pytanie ${idx+1} z ${QUESTIONS.length}`
+    : 'Gotowe – generowanie raportu';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function calcScores() {
+  const catScores = {};
+  const catMax = {};
+  CATEGORIES.forEach(c => { catScores[c] = 0; catMax[c] = 0; });
+  QUESTIONS.forEach(q => {
+    const ans = answers[q.id];
+    const score = ans !== undefined ? q.options[ans].score : 0;
+    catScores[q.cat] += score;
+    catMax[q.cat] += 3;
+  });
+  return { catScores, catMax };
+}
+
+function getVerdict(pct) {
+  if(pct >= 80) return { label:'Lider rekrutacji', desc:'Wasz proces rekrutacyjny jest na wysokim poziomie. Są obszary do optymalizacji, ale fundamenty są mocne.', color:'#27ae60' };
+  if(pct >= 60) return { label:'Solidna podstawa', desc:'Macie dobre praktyki, ale kilka obszarów wymaga pilnej uwagi. Warto zainwestować w optymalizację.', color:'#f39c12' };
+  if(pct >= 40) return { label:'Wymaga poprawy', desc:'Procesy rekrutacyjne generują ukryte koszty i ryzyka. Rekomendujemy kompleksowy audyt z ekspertem.', color:'#e67e22' };
+  return { label:'Pilna interwencja', desc:'Procesy rekrutacyjne są kosztowne i nieefektywne. Każdy miesiąc bez zmiany to wymierne straty finansowe.', color:'#c0392b' };
+}
+
+function generateReport() {
+  const name = document.getElementById('f-name').value || 'Drogi Kliencie';
+  const company = document.getElementById('f-company').value || 'Wasza firma';
+
+  const { catScores, catMax } = calcScores();
+  const totalScore = Object.values(catScores).reduce((a,b)=>a+b,0);
+  const totalMax = Object.values(catMax).reduce((a,b)=>a+b,0);
+  const totalPct = Math.round((totalScore/totalMax)*100);
+  const verdict = getVerdict(totalPct);
+
+  const catPcts = CATEGORIES.map(c => Math.round((catScores[c]/catMax[c])*100));
+
+  // Build findings
+  const findings = buildFindings(catPcts);
+  const recs = buildRecs(catPcts);
+
+  const html = `
+  <div class="report-header">
+    <div class="report-eyebrow">Raport z audytu rekrutacyjnego</div>
+    <div class="report-title">${company}</div>
+    <div class="report-subtitle">Przygotowany przez JobNonStop · ${new Date().toLocaleDateString('pl-PL')}</div>
+    <div class="score-hero">
+      <div class="score-circle">
+        <div class="big">${totalPct}%</div>
+        <div class="small">wynik ogólny</div>
+      </div>
+      <div class="score-verdict">
+        <div class="verdict-label" style="color:${verdict.color}">${verdict.label}</div>
+        <div class="verdict-desc">${verdict.desc}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="categories-grid">
+    ${CATEGORIES.map((cat,i) => {
+      const pct = catPcts[i];
+      const color = pct>=70?'var(--score-good)':pct>=45?'var(--score-mid)':'var(--score-bad)';
+      const lbl = pct>=70?'Dobry':pct>=45?'Do poprawy':'Krytyczny';
+      return `<div class="cat-card">
+        <div class="cat-icon">${CAT_ICONS[i]}</div>
+        <div class="cat-name">${CAT_SHORT[i]}</div>
+        <div class="cat-score-num" style="color:${color}">${pct}%</div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        <div class="cat-label" style="color:${color}">${lbl}</div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="report-wrap">
+    <div class="radar-wrap">
+      <div class="radar-title">Mapa kompetencji rekrutacyjnych</div>
+      <canvas id="radarChart" width="400" height="300"></canvas>
+    </div>
+
+    <div class="section-title"><span class="icon">🔍</span> Kluczowe obserwacje</div>
+    <div class="findings">${findings}</div>
+
+    <div class="section-title"><span class="icon">🚀</span> Rekomendacje JobNonStop</div>
+    <div class="recs">${recs}</div>
+
+    <div class="cta-box">
+      <h3>Czas na konkretne działania.</h3>
+      <p>Bezpłatna konsultacja z ekspertem JobNonStop – omówimy Wasz raport i zaproponujemy plan naprawczy dopasowany do Waszej organizacji.</p>
+      <a class="btn-gold" href="mailto:biznes@jobnonstop.pl?subject=Audyt rekrutacji – ${encodeURIComponent(company)}">Umów bezpłatną konsultację</a>
+      <div class="contact-detail">lub zadzwoń: +48 602 204 367 · biznes@jobnonstop.pl</div>
+    </div>
+
+    <div class="report-footer">
+      Raport przygotowany przez JobNonStop (Zeroone Sp. z o.o.) · Wisła Plaza, ul. Ludna 2, Warszawa · jobnonstop.pl<br>
+      Wyniki opierają się na odpowiedziach udzielonych przez respondenta i stanowią punkt wyjścia do pogłębionej analizy.
+    </div>
+  </div>
+  `;
+
+  document.getElementById('reportContent').innerHTML = html;
+  showScreen('screen-report');
+  updateProgress(QUESTIONS.length);
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  setTimeout(() => {
+    const ctx = document.getElementById('radarChart');
+    if(!ctx) return;
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: CAT_SHORT,
+        datasets: [{
+          label: company,
+          data: catPcts,
+          backgroundColor: 'rgba(192,57,43,0.15)',
+          borderColor: '#c0392b',
+          borderWidth: 2,
+          pointBackgroundColor: '#c0392b',
+          pointRadius: 5,
+        },{
+          label: 'Benchmark rynkowy',
+          data: [70,65,68,60],
+          backgroundColor: 'rgba(212,168,75,0.1)',
+          borderColor: '#d4a84b',
+          borderWidth: 2,
+          borderDash: [6,3],
+          pointBackgroundColor: '#d4a84b',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        scales: {
+          r: {
+            min: 0, max: 100,
+            ticks: { stepSize: 25, font:{size:10}, color:'#888' },
+            grid: { color:'#eee' },
+            pointLabels: { font:{size:12, family:'DM Sans'}, color:'#333' },
+            angleLines: { color:'#eee' }
+          }
+        },
+        plugins: {
+          legend: { position:'bottom', labels:{ font:{size:12, family:'DM Sans'}, boxWidth:12 } }
+        }
+      }
+    });
+  }, 300);
+}
+
+function buildFindings(catPcts) {
+  const items = [];
+  const thresholds = [
+    { cat:0, good:'Czas rekrutacji jest pod kontrolą – procesy działają sprawnie.', warn:'Czas rekrutacji jest za długi – ryzykujecie utratą kandydatów na ostatnim etapie.', bad:'Czas i koszty rekrutacji są poza kontrolą. To jeden z najkosztowniejszych problemów HR.' },
+    { cat:1, good:'Jakość kandydatów i weryfikacja kompetencji stoją na dobrym poziomie.', warn:'Weryfikacja kandydatów wymaga wzmocnienia – rozmowy to za mało do oceny kompetencji.', bad:'Krytyczny problem z jakością selekcji. Ryzykujecie kosztownymi błędami kadrowymi.' },
+    { cat:2, good:'Candidate experience jest mocną stroną Waszej organizacji.', warn:'Kandydaci nie zawsze mają pozytywne doświadczenia. To odbija się na Waszej reputacji.', bad:'Złe doświadczenie kandydatów niszczy markę pracodawcy i odpycha talenty.' },
+    { cat:3, good:'Employer branding i EVP są aktywnie budowane – to przewaga konkurencyjna.', warn:'Marka pracodawcy jest słabo rozwinięta. Trudniej przyciągać najlepszych kandydatów.', bad:'Brak employer brandingu oznacza walkę o kandydatów wyłącznie ceną – kosztowne i nieskuteczne.' },
+  ];
+  thresholds.forEach(t => {
+    const pct = catPcts[t.cat];
+    if(pct >= 70) items.push(`<div class="finding good"><div class="finding-icon">✅</div><div><div class="finding-title">${CAT_ICONS[t.cat]} ${CATEGORIES[t.cat]}: ${pct}%</div><div class="finding-desc">${t.good}</div></div></div>`);
+    else if(pct >= 45) items.push(`<div class="finding warning"><div class="finding-icon">⚠️</div><div><div class="finding-title">${CAT_ICONS[t.cat]} ${CATEGORIES[t.cat]}: ${pct}%</div><div class="finding-desc">${t.warn}</div></div></div>`);
+    else items.push(`<div class="finding critical"><div class="finding-icon">🔴</div><div><div class="finding-title">${CAT_ICONS[t.cat]} ${CATEGORIES[t.cat]}: ${pct}%</div><div class="finding-desc">${t.bad}</div></div></div>`);
+  });
+  return items.join('');
+}
+
+function buildRecs(catPcts) {
+  const all = [
+    { pct: catPcts[0], priority: catPcts[0]<45?'high':catPcts[0]<70?'med':'low', title:'Usprawnij i skróć proces rekrutacyjny', desc:'Wdrożenie modelu Effecteo pozwoli Wam skupić się wyłącznie na finalnym wyborze, eliminując zbędne etapy. Kandydaci specjalistyczni mają 5–7 dni okna decyzyjnego.', service:'Effecteo' },
+    { pct: catPcts[0], priority: catPcts[0]<45?'high':'med', title:'Policz prawdziwy koszt nieobsadzonego stanowiska', desc:'Koszt pustego etatu wynosi 15 000–40 000 zł miesięcznie (utracona produktywność, nadgodziny, opóźnienia). Warto to zmierzyć i uwzględnić w decyzjach o modelu rekrutacji.', service:'HR Consulting' },
+    { pct: catPcts[1], priority: catPcts[1]<45?'high':catPcts[1]<70?'med':'low', title:'Wdrożenie testów psychometrycznych i weryfikacji referencji', desc:'Rozmowa kwalifikacyjna ma trafność predykcji ~14%. Dodanie testów psychometrycznych i weryfikacji referencji podnosi ją do ponad 60%. To inwestycja, która zwraca się przy pierwszej uniknionej złej rekrutacji.', service:'Rekrutacja i Headhunting' },
+    { pct: catPcts[1], priority: catPcts[1]<70?'high':'med', title:'Ustandaryzuj brief rekrutacyjny', desc:'Przed każdą rekrutacją przeprowadź strukturyzowaną rozmowę z hiring managerem. Brak spójnego briefu to najczęstszy powód przedłużających się i nieudanych procesów.', service:'HR Consulting' },
+    { pct: catPcts[2], priority: catPcts[2]<45?'high':catPcts[2]<70?'med':'low', title:'Wprowadź standard komunikacji z kandydatami', desc:'Każdy kandydat powinien otrzymać feedback w ciągu 48–72 godzin od każdego etapu. To standard, który buduje markę pracodawcy i odróżnia Was od 90% firm na rynku.', service:'HR Consulting' },
+    { pct: catPcts[3], priority: catPcts[3]<45?'high':catPcts[3]<70?'med':'low', title:'Zdefiniuj i zakomunikuj Wasz EVP', desc:'Employer Value Proposition to odpowiedź na pytanie: dlaczego warto pracować właśnie u Was? Firmy z jasnym EVP skracają czas rekrutacji o 30–40% i obniżają rotację.', service:'HR Consulting' },
+    { pct: catPcts[3], priority: catPcts[3]<70?'med':'low', title:'Uruchom program poleceń pracowniczych', desc:'Polecenia pracownicze to najtańszy (koszt ~50% tradycyjnej rekrutacji) i najskuteczniejszy kanał. Pracownicy, którzy sami chętnie polecają firmę, są też Waszym najlepszym employer brandingiem.', service:'HR Consulting' },
+  ];
+
+  const sorted = all.sort((a,b) => {
+    const order = {high:0, med:1, low:2};
+    return order[a.priority]-order[b.priority];
+  }).slice(0,5);
+
+  return sorted.map((r,i) => `
+    <div class="rec">
+      <div class="rec-num">0${i+1}</div>
+      <div>
+        <div class="rec-priority ${r.priority}">${r.priority==='high'?'▲ PRIORYTET WYSOKI':r.priority==='med'?'→ PRIORYTET ŚREDNI':'↓ DO ROZWAŻENIA'}</div>
+        <div class="rec-title">${r.title}</div>
+        <div class="rec-desc">${r.desc}</div>
+        <div class="rec-service">${r.service}</div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
